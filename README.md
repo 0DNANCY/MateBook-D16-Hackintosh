@@ -1,0 +1,40 @@
+# 华为 MateBook D 16 · macOS Tahoe 26
+
+适用于 **MCLG-XX / Core i5-13500H / BIOS 1.20** 的 OpenCore 实验配置，基于 Tahoe26-test13。仅收录本次启用的组件和触摸板驱动源码。未包含 macOS 安装镜像。
+
+> **已知问题**　原机能进入系统，但启动期间仍有长鸣。移动外接鼠标后，内置触摸板可能失效。请备好外接鼠标和可独立启动的备用 EFI。
+
+## 实机记录
+
+| 项目 | test13 结果 |
+| --- | --- |
+| 电池 | 系统可见电池，启用 SSDT-BATBYTE、ECEnabler 和 SMCBatteryManager |
+| BLTP7840 v7 | BLTP13 驱动已加载。失效时持续收到 ID 1 报告，内核自动恢复未奏效。手动干预后 ID 4、指针与滚动恢复 |
+| 键盘 | 启用了 `ps2kbdonly=1`，本次日志未见 PS/2 超时，长鸣原因待查 |
+| 音频 | 未加载 VoodooHDA |
+| Intel AX201 与核显 | 配置包含 AirportItlwm 和 WhateverXe，联网与硬件加速效果待验证 |
+
+## 使用前
+
+1. 备份现有 EFI，并确认备用启动盘可用。将本仓库的 `EFI` 目录复制到测试 U 盘的 EFI 分区根目录，保留原系统盘。
+2. 只编辑 U 盘上的 `EFI/OC/config.plist`。在 `PlatformInfo → Generic` 下为 `MacBookPro16,2` 生成并填写自己的 `SystemSerialNumber`、`MLB`、`SystemUUID` 和 6 字节的 `ROM`。仓库中的前三项已清空，ROM 已置零。不要提交个人配置。
+3. 检查安全设置。此版本使用 `SecureBootModel=Disabled`、`csr-active-config=03080000`，并启用 AMFIAnchor 和调试启动参数。请先评估这些设置对系统保护的影响。
+4. 使用 OpenCore 1.0.8 的 `ocvalidate` 校验修改后的配置，再从 U 盘启动。若无法启动，请切回备用 EFI。公开版已通过配置校验，脱敏后未重新实机启动。
+
+## 触摸板开发
+
+[Source/Satellites/VoodooI2CHID/VoodooI2CHID](Source/Satellites/VoodooI2CHID/VoodooI2CHID) 基于 [VoodooI2C 2.9.1](https://github.com/VoodooI2C/VoodooI2C)，包含 BLTP 报告处理和模式恢复逻辑。轮询路径连续检测到 3 个间隔不超过 250 ms 的鼠标报告后尝试恢复，两次写入至少间隔 2 秒。连续两次未恢复就暂停写入，直到再次收到 ID 4。
+
+在 macOS 上运行状态机测试：
+
+```sh
+cd Source
+clang++ -std=c++14 -ISatellites/VoodooI2CHID/VoodooI2CHID test.cpp -o test
+./test
+```
+
+重建驱动二进制时，将 [MacKernelSDK](https://github.com/acidanthera/MacKernelSDK/tree/a2ba595133100d5d3bba02c54819b46b792ed6aa) 解压到 Source 下，保留带完整提交哈希的目录名，然后在 Source 中运行 `bash compile.sh && bash link.sh`。输出文件为 VoodooI2CHID，脚本不执行签名或部署。状态机测试无法验证真实 I²C 总线上的报告长度和写入结果。
+
+## 上游项目
+
+感谢 [OpenCorePkg](https://github.com/acidanthera/OpenCorePkg)、[Lilu](https://github.com/acidanthera/Lilu)、[VirtualSMC](https://github.com/acidanthera/VirtualSMC)、[VoodooPS2](https://github.com/acidanthera/VoodooPS2)、[itlwm](https://github.com/OpenIntelWireless/itlwm) 及其他驱动作者。各组件沿用各自的许可证，触摸板源码许可见 [Source/LICENSE.txt](Source/LICENSE.txt)。

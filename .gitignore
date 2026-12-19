@@ -1,0 +1,13 @@
+.DS_Store
+._*
+*.log
+*.zip
+*.dmg
+*.raw
+*.bak
+config-*.plist
+/Source/MacKernelSDK*
+/Source/objects/
+/Source/VoodooI2CHID
+/Source/test
+/local/
