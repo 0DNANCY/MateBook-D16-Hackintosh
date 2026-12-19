@@ -4,15 +4,27 @@
 
 > **已知问题**　原机能进入系统，但启动期间仍有长鸣。移动外接鼠标后，内置触摸板可能失效。请备好外接鼠标和可独立启动的备用 EFI。
 
-## 下载 test13
+## 下载 test13 · VoodooHDA 音频测试版
 
-[下载 EFI ZIP](https://github.com/0DNANCY/MateBook-D16-Hackintosh/releases/download/test13/MateBook-D16-Tahoe26-test13-EFI.zip) · [下载触摸板恢复工具](https://github.com/0DNANCY/MateBook-D16-Hackintosh/releases/download/test13/BLTP7840-Recovery-test13-v2.zip) · [发布说明与校验值](https://github.com/0DNANCY/MateBook-D16-Hackintosh/releases/tag/test13)
+[下载含 VoodooHDA 的 EFI](https://github.com/0DNANCY/MateBook-D16-Hackintosh/releases/download/test13-hda/MateBook-D16-Tahoe26-test13-HDA-EFI.zip) · [音频版发布说明与校验值](https://github.com/0DNANCY/MateBook-D16-Hackintosh/releases/tag/test13-hda)
+
+当前 main 分支已启用 VoodooHDA_BL 3.7.1 alpha，用于测试 SN6140 音频，限定 Darwin 25.x。其他 EFI 配置与原版一致。仅测试音频时无需重装触摸板工具。
+
+### 音频验证与回退
+
+1. 按下方「使用前」准备测试 U 盘，先调低音量。进入系统后运行 `kmutil showloaded | grep -i voodoohda` 检查驱动是否加载。
+2. 在「系统设置 → 声音」分别检查输出和输入设备。用低音量音频测试内置扬声器，插入耳机检查切换，再用录音测试麦克风。驱动加载成功仅说明内核已加载该组件。
+3. 若无声、爆音或启动异常，改用下方原版 EFI，或在测试盘的 `Kernel → Add` 中将 `VoodooHDA_BL.kext` 的 `Enabled` 改为 `false`。请勿同时启用 AppleALC。
+
+### 原版与触摸板工具
+
+[下载不含 VoodooHDA 的原版 EFI](https://github.com/0DNANCY/MateBook-D16-Hackintosh/releases/download/test13/MateBook-D16-Tahoe26-test13-EFI.zip) · [下载触摸板恢复工具](https://github.com/0DNANCY/MateBook-D16-Hackintosh/releases/download/test13/BLTP7840-Recovery-test13-v2.zip) · [发布说明与校验值](https://github.com/0DNANCY/MateBook-D16-Hackintosh/releases/tag/test13)
 
 EFI 压缩包解压后只有一个 `EFI` 目录。请先按下方步骤补齐设备信息。触摸板工具在进入 macOS 后使用，不需要放入 EFI 分区。
 
 ## 目前可用的功能
 
-以下结果来自原机 test13 的实测记录，其他 BIOS、面板和硬件组合可能不同。
+以下结果来自原机未启用 VoodooHDA 的 test13 实测记录，音频版尚未实机验证，其他 BIOS、面板和硬件组合可能不同。
 
 | 功能 | 已确认的范围 |
 | --- | --- |
@@ -28,7 +40,7 @@ EFI 压缩包解压后只有一个 `EFI` 目录。请先按下方步骤补齐设
 | 启动长鸣 | 停用 VoodooHDA 后仍出现，原因未确定。触摸板恢复工具无法处理长鸣 |
 | 触摸板失效 | 移动外接鼠标后可能失效。实测只收到 ID 1 鼠标报告，内核自动恢复未奏效。可试用下方用户态工具，收到 ID 4 后再测试滑动和滚动 |
 | 图形与睡眠 | 本机调试期间出现过 GPU 挂起与内核崩溃，尚未确认与唤醒的因果关系。test13 不包含后续离线实验补丁，睡眠前请保存工作 |
-| 音频 | 未加载 VoodooHDA，内置扬声器和麦克风未确认可用 |
+| 音频 | 音频测试版已配置 VoodooHDA_BL，驱动加载、扬声器、耳机和麦克风均待实测。原版未启用该驱动 |
 | 键盘 | `ps2kbdonly=1` 已生效，本次启动日志未见 PS/2 输入超时。功能键未完整测试 |
 | 其他待测 | AX201 联网、蓝牙、核显硬件加速、亮度调节、摄像头和全部 USB 端口均缺少完整的 test13 实测结论 |
 
